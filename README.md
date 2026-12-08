@@ -39,6 +39,20 @@ Hope 系列统一使用系统无衬线字体，macOS 使用系统字体及苹方
 
 ## 部署与维护
 
+### 稳定性保护
+
+在线导出的语言包、剪贴板、SVG 和主插件按依赖顺序执行，同时保留并行下载，避免网络时序变化导致主插件提前启动。URL 参数中的错误百分号编码会被跳过，其余参数继续解析，值中的等号也会完整保留。加载失败会在浏览器控制台标明对应资源；在线导出的增强功能仍需要联网。
+
+主题生成先读取并校验三个源文件及外观覆盖规则，再通过临时文件和原子替换写入各个完整 CSS，避免读到写入一半的单个文件。使用明确的 UTF-8 编码；未变化的主题不会重复写入。更新源文件后运行 `python3 scripts/sync-typora-themes.py`，使用 `python3 scripts/sync-typora-themes.py --check` 可只读检查同步情况。替换是逐文件进行的，如中断后检查未通过，重新运行生成命令即可。
+
+发布前会自动执行主题一致性检查及启动、参数解析和文件生成的回归测试，失败时停止发布。本地可运行：
+
+```sh
+python3 scripts/sync-typora-themes.py --check
+python3 -m unittest discover -s tests -p 'test_*.py'
+node --test tests/start.test.cjs
+```
+
 GitHub Pages 通过 `.github/workflows/pages.yml` 从 `main` 分支根目录发布，`.nojekyll` 保证资源直接托管。
 发布流程为资源同步预留 30 分钟，适用于默认 10 分钟部署等待超时的情况。
 仓库设置 → Pages → Source 应选择 GitHub Actions。

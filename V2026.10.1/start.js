@@ -26,19 +26,22 @@ function parseQueryString(url) {
     url = hash > -1 ? url.substring(0, hash) : url; // 只截取 URL 中 # 前的内容
 
     let start = url.indexOf("?"),
-        queryStr = url.substring(start > -1 ? start + 1 : url.length, url.length), // 获取url中"?"符后的字串
-        args = {}, // 保存参数数据的对象
-        items = (queryStr.length > 0) ? queryStr.split("&") : [], // 取得每一个参数项,
-        item = null,
-        len = items.length;
+        queryStr = start < 0 ? "" : url.substring(start + 1),
+        args = {};
 
-    // 将所有参数拆解至数组中
-    for (let i = 0; i < len; i++) {
-        item = items[i].split("=");
-        let name = decodeURIComponent(item[0]),
-            value = decodeURIComponent(item[1]);
-        if (name) {
-            args[name] = value;
+    for (const item of queryStr.split("&")) {
+        if (!item) continue;
+        const separator = item.indexOf("="),
+            rawName = separator < 0 ? item : item.substring(0, separator),
+            rawValue = separator < 0 ? "" : item.substring(separator + 1);
+        try {
+            const name = decodeURIComponent(rawName);
+            if (name && name !== "__proto__") {
+                args[name] = decodeURIComponent(rawValue);
+            }
+        } catch (error) {
+            // Ignore a malformed parameter rather than aborting plugin startup.
+            console.warn("VLOOK: ignoring malformed URL parameter", error);
         }
     }
     return args;
@@ -63,7 +66,10 @@ for (let i = 0; i < jsSrc.length; i++) {
     if (jsSrc[i].length === 0) continue;
     let js = document.createElement("script");
     js.type = "text/javascript";
-    js.defer = true;
+    // Dynamic scripts ignore defer. Disabling async preserves insertion order
+    // while allowing the browser to fetch these resources in parallel.
+    js.async = false;
+    js.onerror = () => console.error("VLOOK: failed to load resource", js.src);
     js.src = jsSrc[i] + "?ts=" + (devMode === true
         ? Date.now()
         : ts
