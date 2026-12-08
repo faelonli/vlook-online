@@ -131,3 +131,20 @@ content > #write .md-image:has(img[alt]):not([data-src*="#logo"]):not([data-src*
     font-size: 100% !important;
     zoom: 1;
 }
+
+/* Tile the document background across the full editor and web viewport. */
+@media screen {
+    content::before,
+    .typora-export-content::before {
+        background-color: var(--db) !important;
+        background-image: var(--d-bi) !important;
+        background-position: var(--d-bi-pos, 0 0) !important;
+        background-repeat: repeat !important;
+    }
+
+    content > #write,
+    .typora-export #write {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+}
