@@ -151,3 +151,48 @@ content > #write .md-image:has(img[alt]):not([data-src*="#logo"]):not([data-src*
         box-shadow: none !important;
     }
 }
+
+/* Reduce repainting while keeping the document's layout and colors. */
+:root {
+    --v-trans-dur: 0s;
+    --v-trans-dur-l: 0s;
+    --v-cover-animation: none;
+}
+
+@media screen {
+    content,
+    .typora-export-content {
+        background-color: var(--db);
+    }
+
+    content::before,
+    .typora-export-content::before,
+    content > #write::before,
+    content > #write::after,
+    .typora-export #write.done::before,
+    .typora-export #write.done::after,
+    #typora-sidebar #outline-content::before,
+    #typora-sidebar #outline-content::after,
+    #typora-sidebar .file-library-tree::before,
+    #typora-sidebar .file-library-tree::after,
+    #typora-sidebar #file-library-list::before,
+    #typora-sidebar #file-library-list::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    .ty-editor-toolbar,
+    .v-welcome-page,
+    .v-backdrop-blurs {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    #write strong a kbd,
+    .v-focus-info.selected,
+    .v-audio-mini-control.playing,
+    .v-shortcut-bar > .v-view-history.enabled,
+    .v-btn-done:not(.wait) {
+        animation: none !important;
+    }
+}
