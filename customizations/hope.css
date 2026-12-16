@@ -196,3 +196,15 @@ content > #write .md-image:has(img[alt]):not([data-src*="#logo"]):not([data-src*
         animation: none !important;
     }
 }
+
+/* Keep authored headings and list markers. VLOOK still tracks navigation IDs. */
+:root {
+    --vlook-header-autonum: "h1{{#none#}},h2{{#none#}},h3{{#none#}},h4{{#none#}},h5{{#none#}}";
+}
+
+#write :is(h1, h2, h3, h4, h5)::before,
+.typora-export #write :is(h1, h2, h3, h4, h5)::before,
+:is(.md-toc-h1, .md-toc-h2, .md-toc-h3, .md-toc-h4, .md-toc-h5)::before,
+:is(.outline-h1, .outline-h2, .outline-h3, .outline-h4, .outline-h5) > .outline-item .outline-label::before {
+    content: none !important;
+}
